@@ -9,7 +9,7 @@
 // lets the container take exactly its share whatever the labels measure, which
 // is what keeps the switcher in place across locales.
 //
-// The toolbar now appears from 1280px, which is where its content fits, so the
+// The toolbar appears from 1352px, wide enough for its content, so the
 // overflow below is a fallback rather than the everyday case it used to be: a
 // label longer than today's would scroll inside this box instead of painting
 // over the controls to its right or dragging the whole page sideways.
@@ -19,8 +19,8 @@
   scrollbar-width: thin;
 
   // The trailing gap after the last link only ever met the theme toggle's own
-  // margin, and at 1280px it was the one thing that made the German row wider
-  // than its share, which would have shown a scrollbar for nothing.
+  // margin, and at the narrowest toolbar width it can be what makes the German
+  // row wider than its share, which would show a scrollbar for nothing.
   .nav-item:last-child {
     margin-right: 0;
   }
@@ -33,6 +33,38 @@
   margin: 0 var(--tw-space-3) 0 0;
   text-align: center;
   text-decoration: none;
+}
+
+// Outside .nav-links, so the two never scroll away with the route links.
+.legal-links {
+  display: flex;
+  flex: none;
+
+  .mat-mdc-button:focus-visible {
+    outline: 2px solid var(--tw-link);
+    outline-offset: -2px;
+  }
+}
+
+// Side by side at toolbar link size the two take 310px in Chromium and 312px in
+// Firefox, instead of 75px stacked. The German row then needs 1573 / 1582px
+// (English: 1482px in Chromium). Below 1592px they are stacked small: two 24px
+// targets, which fit the height of the toolbar row in both themes.
+@media (max-width: 1591.98px) {
+  .legal-links {
+    flex-direction: column;
+
+    .mat-mdc-button {
+      --mat-button-text-container-height: var(--tw-space-6);
+      --mat-button-text-horizontal-padding: var(--tw-space-1);
+      // Material's 48px touch target would reach over the neighbouring link.
+      --mat-button-text-touch-target-display: none;
+
+      margin: 0;
+      font-size: var(--tw-text-xs);
+      line-height: var(--tw-space-6);
+    }
+  }
 }
 
 .mat-button-wrapper {
