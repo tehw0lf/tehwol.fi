@@ -9,7 +9,7 @@
 // lets the container take exactly its share whatever the labels measure, which
 // is what keeps the switcher in place across locales.
 //
-// The toolbar appears from 1352px, which is where its content fits, so the
+// The toolbar appears from 1352px, wide enough for its content, so the
 // overflow below is a fallback rather than the everyday case it used to be: a
 // label longer than today's would scroll inside this box instead of painting
 // over the controls to its right or dragging the whole page sideways.
@@ -49,7 +49,7 @@
 // Side by side at toolbar link size the two take 310px in Chromium and 312px in
 // Firefox, instead of 75px stacked. The German row then needs 1573 / 1582px
 // (English: 1482px in Chromium). Below 1592px they are stacked small: two 24px
-// targets in the 56px row.
+// targets, which fit the height of the toolbar row in both themes.
 @media (max-width: 1591.98px) {
   .legal-links {
     flex-direction: column;

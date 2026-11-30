@@ -149,7 +149,7 @@ test.describe('tehwolfde Home', () => {
     // tehw0lf-desktop hosts both the burger and the toolbar and is always in
     // the DOM, so asserting it alone would pass at any width. The toolbar's
     // own links are what the breakpoint switches, so assert those: they appear
-    // from 1352px, the width their content fits at.
+    // from 1352px, wide enough for their content.
     await page.setViewportSize({ width: 1352, height: 800 });
     await expect(page.locator('tehw0lf-desktop')).toBeVisible();
     await expect(

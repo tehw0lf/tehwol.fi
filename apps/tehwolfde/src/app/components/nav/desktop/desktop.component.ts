@@ -56,13 +56,13 @@ export class DesktopComponent implements OnDestroy {
   private breakpointObserver = inject(BreakpointObserver);
   private unsubscribe$: Subject<void> = new Subject();
 
-  // 1352px, not a round number: it is the width from which the toolbar's
-  // content actually fits. Measured with the German row, the wider one, as
-  // Chromium / Firefox: 924 / 926px for the five route links, 75px for the
-  // stacked legal links, 307 / 312px for the theme toggle, the language
-  // switcher and the GitHub link, and 32px of toolbar padding, so 1338 /
-  // 1346px in total. The English row needs 1247px in Chromium. The legal
-  // links move side by side from a second, wider breakpoint in the
+  // 1352px, not a round number: it is just above the width from which the
+  // toolbar's content actually fits. Measured in the dark theme with the German
+  // row, the wider one, as Chromium / Firefox: 924 / 926px for the five links,
+  // 75px for the stacked legal links, 307 / 312px for the theme toggle, the
+  // language switcher and the GitHub link, and 32px of toolbar padding, so
+  // 1338 / 1345px in total. The English row needs 1247px in Chromium. The
+  // legal links move side by side from a second, wider breakpoint in the
   // stylesheet.
   //
   // Below this the burger menu renders instead, which fits any width. The
