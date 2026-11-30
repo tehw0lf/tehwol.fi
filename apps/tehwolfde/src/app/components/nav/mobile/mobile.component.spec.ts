@@ -108,6 +108,36 @@ describe('MobileComponent', () => {
     });
   });
 
+  it('should link to the legal pages in a new tab', () => {
+    // The first list only: the test routes render the component again inside
+    // its own router outlet.
+    const links = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement
+        .querySelector('mat-nav-list')
+        .querySelectorAll('a[href^="https://legal.tehwolf.de/"]')
+    ).map((link) => ({
+      label: link.textContent?.trim(),
+      href: link.getAttribute('href'),
+      target: link.getAttribute('target'),
+      rel: link.getAttribute('rel')
+    }));
+
+    expect(links).toEqual([
+      {
+        label: 'Impressum',
+        href: 'https://legal.tehwolf.de/impressum',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      },
+      {
+        label: 'Datenschutz',
+        href: 'https://legal.tehwolf.de/datenschutz',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      }
+    ]);
+  });
+
   it('should toggle the sidenav', () => {
     component.toggleSidenav();
     expect(mockSidenavService.toggle).toHaveBeenCalled();

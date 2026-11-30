@@ -88,6 +88,26 @@
           <span>{{ 'nav.github' | translate }}</span>
         </span>
       </a>
+      <!-- The legal pages exist in German only, so their names are not
+           translated. -->
+      <a
+        (click)="closeSidenav()"
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://legal.tehwolf.de/impressum"
+        mat-list-item
+      >
+        <span>Impressum</span>
+      </a>
+      <a
+        (click)="closeSidenav()"
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://legal.tehwolf.de/datenschutz"
+        mat-list-item
+      >
+        <span>Datenschutz</span>
+      </a>
       <div>
         <button
           id="menu"

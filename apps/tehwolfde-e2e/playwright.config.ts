@@ -7,6 +7,9 @@ import { workspaceRoot } from '@nx/devkit';
 // own, so a dev server another repo left running is never reused by mistake.
 const port = 4215;
 const baseURL = process.env['BASE_URL'] || `http://localhost:${port}`;
+// The desktop toolbar appears from 1352px, wider than the 1280px of the desktop
+// device presets, so the projects widen their viewport to keep testing it.
+const viewport = { width: 1366, height: 720 };
 
 /**
  * Read environment variables from file.
@@ -39,12 +42,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] }
+      use: { ...devices['Desktop Chrome'], viewport }
     },
 
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] }
+      use: { ...devices['Desktop Firefox'], viewport }
     },
 
     // Only run WebKit in CI - has symbol conflicts on Arch Linux locally
@@ -52,7 +55,7 @@ export default defineConfig({
       ? [
           {
             name: 'webkit',
-            use: { ...devices['Desktop Safari'] }
+            use: { ...devices['Desktop Safari'], viewport }
           }
         ]
       : [])

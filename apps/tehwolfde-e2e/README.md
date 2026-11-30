@@ -29,6 +29,7 @@ npx playwright test --debug
 - `src/wordlist-generator.spec.ts` - Tests for the wordlist generator
 - `src/contact-form.spec.ts` - Tests for the contact form
 - `src/embeds.spec.ts` - Tests for the embedded app routes and the home carousel
+- `src/legal-links.spec.ts` - Tests for the imprint and privacy links in the toolbar and the side navigation
 - `src/mobile-sidenav.spec.ts` - Tests for the mobile side navigation
 - `src/octicon-navigation.spec.ts` - Test that a navigation away from pending icon fetches logs no console error
 - `src/console-errors.spec.ts` - Self-test of the console error fixture

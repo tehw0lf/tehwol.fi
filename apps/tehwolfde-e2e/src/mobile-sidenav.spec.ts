@@ -243,11 +243,11 @@ test.describe('Mobile Sidenav Behavior', () => {
   test('should not show mobile sidenav on desktop screens', async ({
     page
   }) => {
-    // 1280px, the width the desktop toolbar appears from: it is the narrowest
-    // viewport where all five links fit beside the controls in either locale.
+    // 1352px, the width the desktop toolbar appears from: from here all links
+    // fit beside the controls in either locale.
     // A narrower one here would assert the toolbar at a width that now
     // correctly renders the burger instead.
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 1352, height: 800 });
     await page.goto('/');
 
     // Desktop component toolbar should be visible
