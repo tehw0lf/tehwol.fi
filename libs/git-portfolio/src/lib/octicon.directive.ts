@@ -8,15 +8,39 @@ import {
 } from '@angular/core';
 
 // A navigation cancels pending fetches. Firefox rejects them after
-// `beforeunload` and before `pagehide`, so the page counts as leaving from
-// `beforeunload` until `pageshow` (a page restored from the back/forward
-// cache is live again).
+// `beforeunload` and before `pagehide`, Chromium not before `pagehide`, so
+// the page counts as leaving from `beforeunload` and again from `pagehide`
+// until `pageshow` (a page restored from the back/forward cache is live
+// again). A `beforeunload` that does not unload the page (a cancelled prompt)
+// is followed by neither `pagehide` nor `pageshow`, so its flag is cleared by
+// a timer. The timer also runs
+// out during a navigation that takes longer than LEAVING_TIMEOUT_MS to
+// commit; `pagehide` then sets the flag again, but a fetch that fails between
+// the timer and `pagehide` is logged.
+const LEAVING_TIMEOUT_MS = 1000;
 let leaving = false;
+let leavingTimer: ReturnType<typeof setTimeout> | undefined;
 if (typeof window !== 'undefined') {
+  const clearLeavingTimer = () => {
+    if (leavingTimer !== undefined) {
+      clearTimeout(leavingTimer);
+      leavingTimer = undefined;
+    }
+  };
   window.addEventListener('beforeunload', () => {
+    leaving = true;
+    clearLeavingTimer();
+    leavingTimer = setTimeout(() => {
+      leavingTimer = undefined;
+      leaving = false;
+    }, LEAVING_TIMEOUT_MS);
+  });
+  window.addEventListener('pagehide', () => {
+    clearLeavingTimer();
     leaving = true;
   });
   window.addEventListener('pageshow', () => {
+    clearLeavingTimer();
     leaving = false;
   });
 }
