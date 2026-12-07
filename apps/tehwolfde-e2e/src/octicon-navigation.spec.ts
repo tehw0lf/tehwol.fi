@@ -13,10 +13,11 @@ const CONSOLE_ERRORS_KEY = 'octicon-navigation-console-errors';
  * requested. Icon requests never get an answer, so they are pending when the
  * page navigates away.
  *
- * The console error fixture does not see what the page that is being left
- * logs (Playwright reports no console event from it), so every page of the
- * tab also writes its `console.error` calls to session storage, which the
- * next page of the same origin can still read (see `consoleErrorsOfTab`).
+ * In Chromium the console error fixture does not see what the page that is
+ * being left logs (Playwright reports no console event from it), so every
+ * page of the tab also writes its `console.error` calls to session storage,
+ * which the next page of the same origin can still read (see
+ * `consoleErrorsOfTab`).
  */
 const openPortfolioWithPendingIcons = async (page: Page) => {
   await page.addInitScript((key) => {
