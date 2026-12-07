@@ -185,6 +185,16 @@ describe('OcticonDirective', () => {
       expect(errorSpy).not.toHaveBeenCalled();
     });
 
+    it('should not log a TypeError after pagehide that follows the delay', async () => {
+      jest.useFakeTimers();
+      window.dispatchEvent(new Event('beforeunload'));
+      jest.advanceTimersByTime(1000);
+      window.dispatchEvent(new Event('pagehide'));
+      jest.useRealTimers();
+      await render(() => Promise.reject(new TypeError('Load failed')));
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
+
     it('should log a non-ok response', async () => {
       await render(() =>
         Promise.resolve({ ok: false, status: 404 } as Response)
