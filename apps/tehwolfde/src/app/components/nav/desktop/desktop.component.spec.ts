@@ -118,6 +118,32 @@ describe('DesktopComponent', () => {
     });
   });
 
+  it('should link to the legal pages in a new tab', () => {
+    const links = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement.querySelectorAll('.legal-links a')
+    ).map((link) => ({
+      label: link.textContent?.trim(),
+      href: link.getAttribute('href'),
+      target: link.getAttribute('target'),
+      rel: link.getAttribute('rel')
+    }));
+
+    expect(links).toEqual([
+      {
+        label: 'Impressum',
+        href: 'https://legal.tehwolf.de/impressum',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      },
+      {
+        label: 'Datenschutz',
+        href: 'https://legal.tehwolf.de/datenschutz',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      }
+    ]);
+  });
+
   it('should toggle sidenav', () => {
     component.toggleSidenav();
     expect(mockSidenavService.toggle).toHaveBeenCalled();
