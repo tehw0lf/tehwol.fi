@@ -131,7 +131,8 @@ test.describe('Application Navigation', () => {
 
     // Navigate to different routes and verify each loads properly. Each
     // routed component is waited for, so the next navigation does not abort
-    // its lazy chunk (WebKit reports that as an error).
+    // its lazy chunk (WebKit reports that as an error). Not networkidle: the
+    // home page's embed previews keep third party requests open (see above).
     const routes = [
       { path: '/portfolio', component: 'git-portfolio' },
       { path: '/wordlist-generator', component: 'wordlist-generator' },
@@ -141,7 +142,6 @@ test.describe('Application Navigation', () => {
 
     for (const route of routes) {
       await page.goto(route.path);
-      await page.waitForLoadState('networkidle');
       await expect(page.locator(route.component)).toBeAttached();
 
       // Verify the page loaded successfully by checking for actual visible content
