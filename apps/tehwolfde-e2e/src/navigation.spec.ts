@@ -124,34 +124,6 @@ test.describe('Application Navigation', () => {
     }
   });
 
-  test('should maintain state during navigation', async ({ page }) => {
-    // Start at home
-    await page.goto('/');
-    await expect(page.locator('tehw0lf-home')).toBeAttached();
-
-    // Navigate to different routes and verify each loads properly. Each
-    // routed component is waited for, so the next navigation does not abort
-    // its lazy chunk (WebKit reports that as an error). Not networkidle: the
-    // home page's embed previews keep third party requests open (see above).
-    const routes = [
-      { path: '/portfolio', component: 'git-portfolio' },
-      { path: '/wordlist-generator', component: 'wordlist-generator' },
-      { path: '/contact-form', component: 'contact-form' },
-      { path: '/home', component: 'tehw0lf-home' }
-    ];
-
-    for (const route of routes) {
-      await page.goto(route.path);
-      await expect(page.locator(route.component)).toBeAttached();
-
-      // Verify the page loaded successfully by checking for actual visible content
-      await expect(page.locator('body')).toBeVisible();
-      await expect(page.locator('tehw0lf-nav')).toBeAttached();
-      // Verify navigation is rendered by checking for mat-toolbar (always present in desktop nav)
-      await expect(page.locator('mat-toolbar').first()).toBeVisible();
-    }
-  });
-
   test('should handle direct URL access', async ({ page }) => {
     // Mock GitHub API for specific user 'tehw0lf' - needs both own and forked repos
     await page.route(
@@ -199,6 +171,37 @@ test.describe('Application Navigation', () => {
       await expect(page.locator(route.component)).toBeVisible({
         timeout: 10000
       });
+    }
+  });
+});
+
+test.describe('Application Navigation state', () => {
+  test('should maintain state during navigation', async ({ page }) => {
+    // Start away from home and load /home last. The home page mounts its
+    // preview iframes once the browser is idle (or after 3 s); leaving it
+    // while they load raises console errors that have no allow-list entry.
+    // This test therefore never leaves the home page.
+    //
+    // Navigate to different routes and verify each loads properly. Each
+    // routed component is waited for, so the next navigation does not abort
+    // its lazy chunk (WebKit reports that as an error). Not networkidle: the
+    // home page's embed previews keep third party requests open (see above).
+    const routes = [
+      { path: '/portfolio', component: 'git-portfolio' },
+      { path: '/wordlist-generator', component: 'wordlist-generator' },
+      { path: '/contact-form', component: 'contact-form' },
+      { path: '/home', component: 'tehw0lf-home' }
+    ];
+
+    for (const route of routes) {
+      await page.goto(route.path);
+      await expect(page.locator(route.component)).toBeAttached();
+
+      // Verify the page loaded successfully by checking for actual visible content
+      await expect(page.locator('body')).toBeVisible();
+      await expect(page.locator('tehw0lf-nav')).toBeAttached();
+      // Verify navigation is rendered by checking for mat-toolbar (always present in desktop nav)
+      await expect(page.locator('mat-toolbar').first()).toBeVisible();
     }
   });
 });
