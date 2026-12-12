@@ -177,10 +177,11 @@ test.describe('Application Navigation', () => {
 
 test.describe('Application Navigation state', () => {
   test('should maintain state during navigation', async ({ page }) => {
-    // Start away from home and load /home last. The home page mounts its
-    // preview iframes once the browser is idle (or after 3 s); leaving it
-    // while they load raises console errors that have no allow-list entry.
-    // This test therefore never leaves the home page.
+    // Start away from home and load /home last, so this test never leaves the
+    // home page. Console errors with no allow-list entry were seen when it did,
+    // while the preview iframes (mounted once the browser is idle, or after
+    // 3 s) may still have been loading. That the previews cause them is
+    // inferred; the source of each error is not isolated (see #389).
     //
     // Navigate to different routes and verify each loads properly. Each
     // routed component is waited for, so the next navigation does not abort
