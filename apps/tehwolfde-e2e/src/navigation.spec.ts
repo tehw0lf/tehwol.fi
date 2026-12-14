@@ -9,59 +9,6 @@ test.describe('Application Navigation', () => {
     await expect(page.locator('tehw0lf-home')).toBeAttached();
   });
 
-  test('should navigate to all main routes', async ({ page }) => {
-    // Mock GitHub API for specific user 'tehw0lf' - needs both own and forked repos
-    await page.route(
-      '**/api.github.com/users/tehw0lf/repos**',
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify([
-            {
-              name: 'mock-repo-1',
-              description: 'A mock repository for testing',
-              html_url: 'https://github.com/tehw0lf/mock-repo-1',
-              language: 'TypeScript',
-              stargazers_count: 15,
-              forks_count: 3,
-              fork: false
-            },
-            {
-              name: 'mock-repo-2',
-              description: 'A forked repository',
-              html_url: 'https://github.com/tehw0lf/mock-repo-2',
-              language: 'JavaScript',
-              stargazers_count: 8,
-              forks_count: 1,
-              fork: true
-            }
-          ])
-        });
-      }
-    );
-
-    // Test home navigation
-    await page.goto('/home');
-    await expect(page).toHaveURL(/.*\/home/);
-    await expect(page.locator('tehw0lf-home')).toBeAttached();
-
-    // Test portfolio navigation
-    await page.goto('/portfolio');
-    await expect(page).toHaveURL(/.*\/portfolio/);
-    await expect(page.locator('git-portfolio')).toBeVisible();
-
-    // Test wordlist generator navigation
-    await page.goto('/wordlist-generator');
-    await expect(page).toHaveURL(/.*\/wordlist-generator/);
-    await expect(page.locator('wordlist-generator')).toBeVisible();
-
-    // Test contact form navigation
-    await page.goto('/contact-form');
-    await expect(page).toHaveURL(/.*\/contact-form/);
-    await expect(page.locator('contact-form')).toBeVisible();
-  });
-
   test('should have working navigation menu', async ({ page }) => {
     // Wait for navigation to be fully rendered
     const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
@@ -123,6 +70,64 @@ test.describe('Application Navigation', () => {
       await expect(lightButton).toBeVisible();
     }
   });
+});
+
+test.describe('Application Navigation without home preload', () => {
+  test('should navigate to all main routes', async ({ page }) => {
+    // Mock GitHub API for specific user 'tehw0lf' - needs both own and forked repos
+    await page.route(
+      '**/api.github.com/users/tehw0lf/repos**',
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              name: 'mock-repo-1',
+              description: 'A mock repository for testing',
+              html_url: 'https://github.com/tehw0lf/mock-repo-1',
+              language: 'TypeScript',
+              stargazers_count: 15,
+              forks_count: 3,
+              fork: false
+            },
+            {
+              name: 'mock-repo-2',
+              description: 'A forked repository',
+              html_url: 'https://github.com/tehw0lf/mock-repo-2',
+              language: 'JavaScript',
+              stargazers_count: 8,
+              forks_count: 1,
+              fork: true
+            }
+          ])
+        });
+      }
+    );
+
+    // Test portfolio navigation
+    await page.goto('/portfolio');
+    await expect(page).toHaveURL(/.*\/portfolio/);
+    await expect(page.locator('git-portfolio')).toBeVisible();
+
+    // Test wordlist generator navigation
+    await page.goto('/wordlist-generator');
+    await expect(page).toHaveURL(/.*\/wordlist-generator/);
+    await expect(page.locator('wordlist-generator')).toBeVisible();
+
+    // Test contact form navigation
+    await page.goto('/contact-form');
+    await expect(page).toHaveURL(/.*\/contact-form/);
+    await expect(page.locator('contact-form')).toBeVisible();
+
+    // Test home navigation. /home comes last, so this test never leaves a home
+    // page whose preview iframes may still be loading. Leaving it is the
+    // sequence that came with console errors in the state test below (see #389
+    // and #391).
+    await page.goto('/home');
+    await expect(page).toHaveURL(/.*\/home/);
+    await expect(page.locator('tehw0lf-home')).toBeAttached();
+  });
 
   test('should handle direct URL access', async ({ page }) => {
     // Mock GitHub API for specific user 'tehw0lf' - needs both own and forked repos
@@ -173,9 +178,7 @@ test.describe('Application Navigation', () => {
       });
     }
   });
-});
 
-test.describe('Application Navigation state', () => {
   test('should maintain state during navigation', async ({ page }) => {
     // Start away from home and load /home last, so this test never leaves the
     // home page. Console errors with no allow-list entry were seen when it did,
