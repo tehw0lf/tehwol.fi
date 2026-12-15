@@ -240,29 +240,6 @@ test.describe('Mobile Sidenav Behavior', () => {
     }
   });
 
-  test('should not show mobile sidenav on desktop screens', async ({
-    page
-  }) => {
-    // 1352px, the width the desktop toolbar appears from: from here all links
-    // fit beside the controls in either locale.
-    // A narrower one here would assert the toolbar at a width that now
-    // correctly renders the burger instead.
-    await page.setViewportSize({ width: 1352, height: 800 });
-    await page.goto('/');
-
-    // Desktop component toolbar should be visible
-    const desktopNav = page.locator('tehw0lf-desktop');
-    await expect(desktopNav).toBeVisible();
-
-    // Burger menu button should be hidden on desktop
-    const menuButton = page.locator('tehw0lf-desktop button#menu');
-    await expect(menuButton).not.toBeVisible();
-
-    // Desktop navigation links should be visible
-    const homeLink = page.locator('tehw0lf-desktop a[routerLink="/home"]');
-    await expect(homeLink).toBeVisible();
-  });
-
   test('should handle rapid clicks on menu button gracefully', async ({
     page
   }) => {
@@ -286,10 +263,42 @@ test.describe('Mobile Sidenav Behavior', () => {
     await menuButtonSidenav.click();
     await expect(sidenav).not.toHaveClass(/mat-drawer-opened/);
   });
+});
+
+// These tests load a new document, so they must not start on a home page whose
+// preview iframes may still be loading: leaving it is the sequence that came
+// with console errors in navigation.spec.ts (see #389 and #391). The link
+// between those errors and the previews is inferred, not shown.
+test.describe('Mobile Sidenav Behavior without home preload', () => {
+  test('should not show mobile sidenav on desktop screens', async ({
+    page
+  }) => {
+    // 1352px, the width the desktop toolbar appears from: from here all links
+    // fit beside the controls in either locale.
+    // A narrower one here would assert the toolbar at a width that now
+    // correctly renders the burger instead.
+    await page.setViewportSize({ width: 1352, height: 800 });
+    await page.goto('/');
+
+    // Desktop component toolbar should be visible
+    const desktopNav = page.locator('tehw0lf-desktop');
+    await expect(desktopNav).toBeVisible();
+
+    // Burger menu button should be hidden on desktop
+    const menuButton = page.locator('tehw0lf-desktop button#menu');
+    await expect(menuButton).not.toBeVisible();
+
+    // Desktop navigation links should be visible
+    const homeLink = page.locator('tehw0lf-desktop a[routerLink="/home"]');
+    await expect(homeLink).toBeVisible();
+  });
 
   test('should maintain navigation state after page reload', async ({
     page
   }) => {
+    // This describe has no beforeEach, so the mobile viewport is set here
+    await page.setViewportSize({ width: 375, height: 667 });
+
     // Navigate to a specific page
     await page.goto('/portfolio');
     await expect(page.locator('git-portfolio')).toBeAttached();
