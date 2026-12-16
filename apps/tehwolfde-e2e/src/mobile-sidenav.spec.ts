@@ -13,9 +13,13 @@ test.describe('Mobile Sidenav Behavior', () => {
   test('should show mobile sidenav component on small screens', async ({
     page
   }) => {
-    // Verify mobile component is visible
-    const mobileNav = page.locator('tehw0lf-mobile');
-    await expect(mobileNav).toBeVisible();
+    // tehw0lf-mobile is rendered at every width, so it proves nothing here.
+    // What depends on the width is the burger button, shown only below the
+    // desktop breakpoint, and the desktop links, which are hidden there.
+    await expect(page.locator('tehw0lf-desktop button#menu')).toBeVisible();
+    await expect(
+      page.locator('tehw0lf-desktop a[routerLink="/home"]')
+    ).not.toBeVisible();
 
     // Verify sidenav container exists
     const sidenavContainer = page.locator('mat-sidenav-container');
@@ -321,12 +325,12 @@ test.describe('Mobile Sidenav Behavior without home preload', () => {
     // Verify we're still on the correct page
     await expect(page).toHaveURL(/.*\/portfolio/);
 
-    // Verify mobile nav is still functional
-    const mobileNav = page.locator('tehw0lf-mobile');
-    await expect(mobileNav).toBeVisible();
+    // Verify mobile nav is still functional: the burger is shown only on
+    // small screens
+    const menuButton = page.locator('tehw0lf-desktop button#menu');
+    await expect(menuButton).toBeVisible();
 
     // Verify menu button still works
-    const menuButton = page.locator('tehw0lf-desktop button#menu');
     await menuButton.click();
 
     const sidenav = page.locator('mat-sidenav');
