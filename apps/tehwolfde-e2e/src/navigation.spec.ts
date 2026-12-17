@@ -31,21 +31,20 @@ test.describe('Application Navigation', () => {
     // Set mobile viewport
     await page.setViewportSize({ width: 375, height: 667 });
 
-    // Check for mobile navigation component
-    const mobileNav = page.locator('tehw0lf-mobile');
-    await expect(mobileNav).toBeVisible();
-
-    // Look for menu button - specifically the open menu button
+    // tehw0lf-mobile is rendered at every width, so assert what the breakpoint
+    // switches: the burger is shown and the desktop links are hidden.
     const openMenuButton = page.getByRole('button', {
       name: 'Open navigation menu'
     });
-    if ((await openMenuButton.count()) > 0) {
-      await openMenuButton.click();
+    await expect(openMenuButton).toBeVisible();
+    await expect(
+      page.locator('tehw0lf-desktop a[routerLink="/home"]')
+    ).not.toBeVisible();
 
-      // Check if mobile sidenav opens
-      const sidenav = page.locator('mat-sidenav');
-      await expect(sidenav).toBeVisible();
-    }
+    await openMenuButton.click();
+
+    // The sidenav must open
+    await expect(page.locator('mat-sidenav')).toHaveClass(/mat-drawer-opened/);
   });
 
   test('should handle theme switching', async ({ page }) => {
