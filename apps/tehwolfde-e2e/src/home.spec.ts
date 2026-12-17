@@ -160,8 +160,14 @@ test.describe('tehwolfde Home', () => {
     await page.setViewportSize({ width: 1351, height: 800 });
     await expect(page.locator('tehw0lf-desktop button#menu')).toBeVisible();
 
-    // Test mobile view. tehw0lf-mobile is rendered at every width, so assert
-    // what the breakpoint switches: the burger shows, the desktop links hide.
+    // Test mobile view. Start again from desktop width so that the assertions
+    // below can only pass after the switch, not on the state left by 1351px.
+    // tehw0lf-mobile is rendered at every width, so assert what the breakpoint
+    // switches: the burger shows, the desktop links hide.
+    await page.setViewportSize({ width: 1352, height: 800 });
+    await expect(
+      page.locator('tehw0lf-desktop a[routerLink="/home"]')
+    ).toBeVisible();
     await page.setViewportSize({ width: 375, height: 667 });
     await expect(page.locator('tehw0lf-desktop button#menu')).toBeVisible();
     await expect(
