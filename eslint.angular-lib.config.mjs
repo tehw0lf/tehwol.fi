@@ -47,6 +47,33 @@ export default [
     }
   },
   {
+    // A `webmcp` entry point must not import itself by package name. The module
+    // boundaries rule does not report this: with `exports` in package.json it
+    // only knows the `index.ts` of the entry point, not the files next to it.
+    files: ['**/src/lib/webmcp/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@tehw0lf/[^/]+/webmcp$',
+              message: 'Use a relative import inside a webmcp entry point.'
+            }
+          ]
+        }
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ImportExpression[source.value=/^@tehw0lf\\u002F[^\\u002F]+\\u002Fwebmcp$/]',
+          message: 'Use a relative import inside a webmcp entry point.'
+        }
+      ]
+    }
+  },
+  {
     files: ['{package,project}.json'],
     languageOptions: {
       parser: jsoncParser
