@@ -16,11 +16,12 @@
     "github-language-colors": "1.0.0",
     "rxjs": "7.8.2"
   },
-  "dependencies": {
-    "tslib": "2.8.1"
-  },
   "devDependencies": {
     "@types/node": "24.13.3",
     "typescript": "6.0.3"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./webmcp": "./src/lib/webmcp/index.ts"
   }
 }

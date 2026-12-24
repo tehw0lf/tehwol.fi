@@ -72,7 +72,7 @@ nx dep-graph           # View dependency graph
 - Component prefix: `tehw0lf`
 - Styling: SCSS with Angular Material (purple-green theme)
 - Testing: Jest for unit tests, Playwright for E2E
-- Libraries use ng-packagr for building and publishing
+- Libraries are built with the `@nx/angular:library` executor and published from `dist/libs`
 
 ## Library Development
 
