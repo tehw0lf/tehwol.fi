@@ -47,6 +47,37 @@ export default [
     }
   },
   {
+    // No `webmcp` source may import a `webmcp` entry point by package name,
+    // neither its own nor that of another library. The point is the import of
+    // itself: the module boundaries rule does not report it, because with
+    // `exports` in package.json it only knows the `index.ts` of the entry point,
+    // not the files next to it.
+    files: ['**/src/lib/webmcp/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@tehw0lf/[^/]+/webmcp$',
+              message:
+                'A webmcp source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
+            }
+          ]
+        }
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ImportExpression[source.value=/^@tehw0lf\\u002F[^\\u002F]+\\u002Fwebmcp$/]',
+          message:
+            'A webmcp source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
+        }
+      ]
+    }
+  },
+  {
     files: ['{package,project}.json'],
     languageOptions: {
       parser: jsoncParser
@@ -55,9 +86,6 @@ export default [
       '@nx/dependency-checks': [
         'error',
         {
-          // tslib is injected by the compiler via importHelpers, so it never
-          // appears in an import statement.
-          runtimeHelpers: ['tslib'],
           // The rule only reads TypeScript imports; @tehw0lf/mvc is consumed
           // from the component SCSS via `@use`, so it looks unused to it.
           ignoredDependencies: ['@tehw0lf/mvc']
