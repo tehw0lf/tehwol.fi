@@ -47,12 +47,14 @@ export default [
     }
   },
   {
-    // No `webmcp` source may import a `webmcp` entry point by package name,
+    // No library source may import a `webmcp` entry point by package name,
     // neither its own nor that of another library. The point is the import of
-    // itself: the module boundaries rule does not report it, because with
-    // `exports` in package.json it only knows the `index.ts` of the entry point,
-    // not the files next to it.
-    files: ['**/src/lib/webmcp/**/*.ts'],
+    // itself: with `exports` in package.json the module boundaries rule only
+    // knows the `index.ts` of each entry point, so it reports neither the files
+    // next to `webmcp/index.ts` importing that entry point nor a cycle between
+    // the main entry point and `webmcp`. The other direction, `webmcp`
+    // importing the main entry point, stays allowed.
+    files: ['**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -61,7 +63,7 @@ export default [
             {
               regex: '^@tehw0lf/[^/]+/webmcp$',
               message:
-                'A webmcp source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
+                'A library source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
             }
           ]
         }
@@ -72,7 +74,7 @@ export default [
           selector:
             'ImportExpression[source.value=/^@tehw0lf\\u002F[^\\u002F]+\\u002Fwebmcp$/]',
           message:
-            'A webmcp source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
+            'A library source must not import a webmcp entry point by package name. Files of the same library are imported by relative path.'
         }
       ]
     }
