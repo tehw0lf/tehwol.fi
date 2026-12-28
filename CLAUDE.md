@@ -35,6 +35,10 @@ nx build tehwolfde         # Build specific application
 nx build git-portfolio     # Build specific library
 ```
 
+`npm run build` and `npm run affected:build` then run `entry-points:check`, which
+fails on a circular import between the built library bundles. A plain `nx build`
+does not run it.
+
 ### Testing
 
 ```bash
