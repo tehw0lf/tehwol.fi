@@ -11,17 +11,27 @@ const webmcpImport = {
 const mainImport = {
   regex: '^@tehw0lf/(contact-form|git-portfolio|wordlist-generator)$',
   message:
-    'webmcp/index.ts must not import a main entry point by package name. Files of the same library are imported by relative path.'
+    'A webmcp source must not import a main entry point by package name. Files of the same library are imported by relative path.'
 };
 
-// `no-restricted-imports` does not look at `import()`. A template literal
-// without placeholders names a module just like a string does.
-const dynamicImports = ({ regex, message }) => {
+// `no-restricted-imports` does not look at `import()`, `require()` or
+// `require.resolve()`. A template literal without placeholders names a module
+// just like a string does.
+const calls = ({ regex, message }) => {
   const pattern = `/${regex.replaceAll('/', '\\u002F')}/`;
   return [
-    `ImportExpression[source.value=${pattern}]`,
-    `ImportExpression > TemplateLiteral.source[expressions.length=0] > TemplateElement[value.cooked=${pattern}]`
-  ].map((selector) => ({ selector, message }));
+    ['ImportExpression', 'source'],
+    ['CallExpression[callee.name="require"]', 'arguments'],
+    [
+      'CallExpression[callee.object.name="require"][callee.property.name="resolve"]',
+      'arguments'
+    ]
+  ]
+    .flatMap(([node, field]) => [
+      `${node} > Literal.${field}[value=${pattern}]`,
+      `${node} > TemplateLiteral.${field}[expressions.length=0] > TemplateElement[value.cooked=${pattern}]`
+    ])
+    .map((selector) => ({ selector, message }));
 };
 
 export default [
@@ -71,22 +81,21 @@ export default [
   {
     // No library source may import a `webmcp` entry point by package name,
     // neither its own nor that of another library. With `exports` in
-    // package.json the module boundaries rule only knows the `index.ts` of each
-    // entry point, so it does not report the files next to `webmcp/index.ts`
+    // package.json the module boundaries rule only knows the `index.ts` of the
+    // `webmcp` entry point, so it does not report the files next to it
     // importing that entry point.
     files: ['**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [webmcpImport] }],
-      'no-restricted-syntax': ['error', ...dynamicImports(webmcpImport)]
+      'no-restricted-syntax': ['error', ...calls(webmcpImport)]
     }
   },
   {
-    // `webmcp/index.ts` must not import a main entry point by package name
-    // either: the main entry point can reach `webmcp` by a relative path, so
-    // this would allow a cycle between the two. The other files in `webmcp` are
-    // covered by the module boundaries rule. A later block replaces the options
-    // of a rule, so the `webmcp` entry is repeated.
-    files: ['**/src/lib/webmcp/index.ts'],
+    // No `webmcp` source may import a main entry point by package name either:
+    // the main entry point can reach `webmcp` by a relative path, so this would
+    // allow a cycle between the two. A later block replaces the options of a
+    // rule, so the `webmcp` entry is repeated.
+    files: ['**/src/lib/webmcp/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -94,8 +103,8 @@ export default [
       ],
       'no-restricted-syntax': [
         'error',
-        ...dynamicImports(webmcpImport),
-        ...dynamicImports(mainImport)
+        ...calls(webmcpImport),
+        ...calls(mainImport)
       ]
     }
   },

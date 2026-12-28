@@ -36,17 +36,21 @@ for (const library of existsSync(distLibs) ? readdirSync(distLibs) : []) {
   );
 }
 
-/** The module names of all static imports, re-exports and `import()` calls. */
+// The builder writes `require()` of the source as `__require()`.
+const requireNames = ['require', '__require', 'require.resolve'];
+
+const isImportCall = (callee) =>
+  callee.kind === ts.SyntaxKind.ImportKeyword ||
+  requireNames.includes(callee.getText());
+
+/** The module names of all static imports, re-exports, `import()` and `require` calls. */
 function specifiers(file) {
   const names = [];
   const visit = (node) => {
     let name;
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       name = node.moduleSpecifier;
-    } else if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword
-    ) {
+    } else if (ts.isCallExpression(node) && isImportCall(node.expression)) {
       name = node.arguments[0];
     }
     if (name && ts.isStringLiteralLike(name)) {
@@ -58,7 +62,8 @@ function specifiers(file) {
     ts.createSourceFile(
       file,
       readFileSync(file, 'utf8'),
-      ts.ScriptTarget.Latest
+      ts.ScriptTarget.Latest,
+      true
     )
   );
   return names;
