@@ -115,7 +115,12 @@
           }
         ]
       }
-    ]
+    ],
+    "@nx/angular:library": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    }
   },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
