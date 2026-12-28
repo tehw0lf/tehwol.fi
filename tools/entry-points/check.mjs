@@ -37,7 +37,7 @@ for (const library of existsSync(distLibs) ? readdirSync(distLibs) : []) {
 }
 
 // The builder writes `require()` of the source as `__require()`.
-const requireNames = ['require', '__require', 'require.resolve'];
+const requireNames = ['require', '__require', '__require.resolve'];
 
 const isImportCall = (callee) =>
   callee.kind === ts.SyntaxKind.ImportKeyword ||
