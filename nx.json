@@ -109,6 +109,7 @@
           "^default",
           "{workspaceRoot}/.eslintrc.json",
           "{workspaceRoot}/eslint.config.mjs",
+          "{workspaceRoot}/eslint.angular-lib.config.mjs",
           "{workspaceRoot}/tools/eslint-rules/**/*",
           {
             "externalDependencies": [
