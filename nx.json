@@ -111,7 +111,11 @@
           "{workspaceRoot}/eslint.config.mjs",
           "{workspaceRoot}/tools/eslint-rules/**/*",
           {
-            "externalDependencies": ["eslint"]
+            "externalDependencies": [
+              "eslint",
+              "@nx/eslint-plugin",
+              "jsonc-eslint-parser"
+            ]
           }
         ]
       }
